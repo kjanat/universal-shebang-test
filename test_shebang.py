@@ -6,28 +6,36 @@ import tempfile
 
 
 shell = {"Darwin": b"zsh", "Linux": b"bash"}[os.uname().sysname]
-probe = Path(__file__).with_name("probe.sh")
-interpreter, separator, split_args = probe.read_bytes().splitlines()[0].partition(b" -S ")
-assert separator and interpreter == b"#!/usr/bin/env"
+failed = []
 
-with tempfile.TemporaryDirectory() as directory:
-    path = shutil.copy2(probe, Path(directory) / "probe with spaces.sh")
-    arguments = ["plain", "", "two words", "a'b\"c", "$HOME", "*.sh", "line\nbreak", "-n"]
-    expected = shell + b"\n" + b"\0".join(os.fsencode(arg) for arg in [path, *arguments]) + b"\0"
-    invocations = [
-        ("env -S with the exact split string", [b"/usr/bin/env", b"-S", split_args, path, *arguments]),
-        ("direct execution through the kernel", [path, *arguments]),
-    ]
-    failed = []
-    for label, command in invocations:
-        result = subprocess.run(command, capture_output=True, timeout=10)
-        if (result.returncode, result.stdout, result.stderr) != (37, expected, b""):
-            failed.append(label)
-            print(f"{label} failed on {os.uname().sysname}")
+for filename in ("probe.sh", "probe-encoded.sh"):
+    probe = Path(__file__).with_name(filename)
+    interpreter, env_options = probe.read_bytes().splitlines()[0].split(b" ", 1)
+    assert interpreter == b"#!/usr/bin/env" and env_options.startswith(b"-S")
+    env_args = [b"-S", env_options[3:]] if env_options.startswith(b"-S ") else [env_options]
+
+    with tempfile.TemporaryDirectory() as directory:
+        path = shutil.copy2(probe, Path(directory) / "probe with spaces.sh")
+        arguments = ["plain", "", "two words", "a'b\"c", "$HOME", "*.sh", "line\nbreak", "-n"]
+        expected = shell + b"\n" + b"\0".join(os.fsencode(arg) for arg in [path, *arguments]) + b"\0"
+        invocations = [
+            ("env -S with the exact split string", [b"/usr/bin/env", *env_args, path, *arguments]),
+            ("direct execution through the kernel", [path, *arguments]),
+        ]
+        for label, command in invocations:
+            result = subprocess.run(command, capture_output=True, timeout=10)
+            description = f"{filename}, {label}, {os.uname().sysname}"
+            if filename == "probe.sh" and command[0] == path and shell == b"zsh":
+                if result.returncode == 2 and not result.stdout and b"unexpected EOF" in result.stderr:
+                    print(f"{description}: reproduced the shebang quoting failure")
+                    continue
+            elif (result.returncode, result.stdout, result.stderr) == (37, expected, b""):
+                print(f"{description}: selected {shell.decode()}, "
+                      "preserved the script path and arguments, and returned 37")
+                continue
+            failed.append(description)
+            print(f"{description}: unexpected result")
             print(f"exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
-            print(f"expected exit=37, stdout={expected!r}, empty stderr")
-        else:
-            print(f"{label} on {os.uname().sysname}: selected {shell.decode()}, "
-                  "preserved the script path and arguments, and returned 37")
-    if failed:
-        raise SystemExit(1)
+
+if failed:
+    raise SystemExit(1)
