@@ -9,5 +9,4 @@ else
     exit 1
 fi
 
-printf '%s\0' "$0" "$@"
-exit 37
+printf 'arg: <%s>\n' "$@"

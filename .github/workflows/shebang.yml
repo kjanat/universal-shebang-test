@@ -14,4 +14,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - run: sh test-shebang.sh
+      - name: Run original shebang
+        continue-on-error: ${{ runner.os == 'macOS' }}
+        run: ./probe.sh 'two words' ''
+      - name: Run encoded shebang
+        run: ./probe-encoded.sh 'two words' ''

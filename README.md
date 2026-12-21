@@ -31,5 +31,12 @@ The script body needs to work in both shells.
 
 ## Reproduce
 
-Run `sh test-shebang.sh` on Ubuntu or macOS. It checks `/usr/bin/env` directly
-and then executes both shebang variants through the kernel.
+Run each script directly on Ubuntu or macOS, as CI does.
+
+~~~sh
+./probe.sh 'two words' ''
+./probe-encoded.sh 'two words' ''
+~~~
+
+The original shebang is expected to fail on macOS. CI shows its error and
+continues to the encoded script.
