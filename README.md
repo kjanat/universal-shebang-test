@@ -19,3 +19,7 @@ macOS splits the shebang at whitespace before env receives it. The encoded
 version in [probe-encoded.sh](probe-encoded.sh) attaches a single whitespace-free
 argument to -S. Both env implementations decode the escaped spaces, and the
 launcher then selects the requested shell.
+
+The encoded launcher starts with Bash as its default, switches to system Zsh
+when uname reports Darwin, and uses one exec to forward the script and its
+arguments. The shebang is 105 bytes without the newline.

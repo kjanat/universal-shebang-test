@@ -1,4 +1,4 @@
-#!/usr/bin/env -Ssh\_-c\_"case\_\"\$(uname\_-s)\"\_in\_Darwin)\_exec\_/bin/zsh\_\"\$@\";;*)\_exec\_bash\_\"\$@\";;esac"\_sh
+#!/usr/bin/env -Ssh\_-c\_"s=bash;case\_\$(uname)\_in\_Darwin)s=/bin/zsh;;esac;exec\_\"\$s\"\_\"\$@\""\_sh
 
 if [ -n "${ZSH_VERSION:-}" ]; then
     printf 'zsh\n'
