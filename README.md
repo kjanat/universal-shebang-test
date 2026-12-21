@@ -8,11 +8,14 @@ whitespace before `env` can interpret the quotes. [Original CI run](https://gith
 
 ## Results
 
-| Test | Ubuntu 26.04, GNU env | macOS 26, system env |
-| --- | --- | --- |
-| Pass the original quoted command directly to `env -S` | Bash | Zsh |
-| Execute a script with the original shebang | Bash | Quoting error |
-| Execute a script with the encoded shebang | Bash | Zsh |
+| Test | Ubuntu 26.04, GNU env | macOS 26, system env | Windows, Git Bash |
+| --- | --- | --- | --- |
+| Pass the original quoted command directly to `env -S` | Bash | Zsh | Untested |
+| Execute a script with the original shebang | Bash | Quoting error | Bash |
+| Execute a script with the encoded shebang | Bash | Zsh | Bash |
+
+On Windows, Git Bash ran both scripts and printed the argument containing a
+space and the empty argument. [Three-platform CI run](https://github.com/kjanat/universal-shebang-test/actions/runs/50890981164)
 
 The last row passed with a script path containing spaces, arguments containing
 whitespace and quotes, and an empty argument. Both systems preserved the
@@ -31,7 +34,7 @@ The script body needs to work in both shells.
 
 ## Reproduce
 
-Run each script directly on Ubuntu or macOS, as CI does.
+Run each script directly on Ubuntu, macOS, or Windows with Git Bash, as CI does.
 
 ~~~sh
 ./probe.sh 'two words' ''
