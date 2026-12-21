@@ -14,4 +14,4 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - run: python3 test_shebang.py
+      - run: sh test-shebang.sh

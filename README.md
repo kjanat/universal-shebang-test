@@ -31,5 +31,5 @@ The script body needs to work in both shells.
 
 ## Reproduce
 
-Run `python3 test_shebang.py` on Ubuntu or macOS. It checks `/usr/bin/env` directly
+Run `sh test-shebang.sh` on Ubuntu or macOS. It checks `/usr/bin/env` directly
 and then executes both shebang variants through the kernel.
