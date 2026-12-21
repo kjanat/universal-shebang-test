@@ -17,8 +17,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - name: Run original shebang
-        continue-on-error: ${{ runner.os == 'macOS' }}
-        run: ./probe.sh 'two words' ''
-      - name: Run encoded shebang
-        run: ./probe-encoded.sh 'two words' ''
+      - parallel:
+          - name: Run original shebang
+            run: ./probe.sh 'two words' ''
+          - name: Run encoded shebang
+            run: ./probe-encoded.sh 'two words' ''
