@@ -17,5 +17,6 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - name: Run shebang with escaped spaces
-        run: ./env-s-escaped-spaces.sh 'two words' ''
+      - parallel:
+          - name: Run shebang with escaped spaces
+            run: ./env-s-escaped-spaces.sh 'two words' ''
